@@ -1,4 +1,4 @@
-void loadLevel2() {
+ void loadLevel2() {
   // Player starting position
   player.reset(100, height * 0.7 - 20);
   
@@ -23,4 +23,4 @@ void loadLevel2() {
   // No button or gate in this level
   button = null;
   gate = null;
-}SS
+}

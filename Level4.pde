@@ -15,9 +15,9 @@ void loadLevel4() {
   platforms.add(new float[]{610, 420, 30, 20});
   
   // Walls
-  walls.add(new float[]{580, height * 0.7 - 200, 20, 400}); // middle wall
+  walls.add(new float[]{500, height * 0.7 - 200, 20, 200}); // middle wall
   walls.add(new float[]{0, 0, 1000, 40}); // ceiling
-  walls.add(new float[]{0, 10, 165, 400}); // side wall
+  walls.add(new float[]{0, 0, 165, 400}); // side wall
   
   // Key
   gameKey = new Key(20, height * 0.7 - 70, 60, 60);
@@ -29,5 +29,5 @@ void loadLevel4() {
   button = new Button(750, height * 0.7 - 85, 200, 150);
   
   // Gate
-  gate = new Gate(150, height * 0.7 - 150, 10, 150);
+     gate = new Gate(150, height * 0.7 - 150, 10, 150);
 }

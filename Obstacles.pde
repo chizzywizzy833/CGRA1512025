@@ -173,7 +173,7 @@ class Gate {
   
   void update(ArrayList<float[]> walls) {
     if (active) {
-      fill(100, 100, 255);
+      fill(100, 100);
       rect(x, y, w, h);
       
       // Add to walls if not already there

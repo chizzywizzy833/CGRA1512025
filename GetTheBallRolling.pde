@@ -12,6 +12,7 @@ PImage doorClosedImg;
 PImage doorOpenImg;
 PImage buttonImg;
 PImage boxImg;
+PImage tile;
 
 Player player;
 ArrayList<Box> boxes = new ArrayList<Box>();
@@ -35,6 +36,10 @@ void setup() {
   doorSheet = loadImage("Door.png");
   buttonImg = loadImage("button.png");
   boxImg = loadImage("box.png");
+  tile = loadImage("tile.png");
+  tile.resize(25,25 );  // Change size to match your tile grid
+  noSmooth();
+
 
   int frameWidth = doorSheet.width;
   int frameHeight = doorSheet.height / 2;
@@ -66,12 +71,21 @@ void draw() {
   }
 
   // Draw platforms
-  fill(139, 69, 19);
-  for (float[] p : platforms) rect(p[0], p[1], p[2], p[3]);
-
+ for (float[] p : platforms) {
+  for (float x = p[0]; x < p[0] + p[2]; x += tile.width) {
+    for (float y = p[1]; y < p[1] + p[3]; y += tile.height) {
+      image(tile, x, y);
+    }
+  }
+}
   // Draw walls
-  for (float[] w : walls) rect(w[0], w[1], w[2], w[3]);
-
+ for (float[] w : walls) {
+  for (float x = w[0]; x < w[0] + w[2]; x += tile.width) {
+    for (float y = w[1]; y < w[1] + w[3]; y += tile.height) {
+      image(tile, x, y);
+    }
+  }
+}
   // Update and draw boxes
 for (Box b : boxes) {
   b.update(platforms, walls);

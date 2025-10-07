@@ -1,17 +1,22 @@
 // ================================
 // Player Class
 // ================================
-
 class Player {
   float x, y;
   float w = 40;
   float h = 40;
   float prevY;
   
+  float speedX = 0; // Add horizontal speed for rolling
   float speedY = 0;
   float gravity = 0.8;
   float moveSpeed = 4;
   float jumpStrength = -13;
+  
+  float angle = 0; // Rotation angle
+  float angularVelocity = 0; // Rotation speed
+  float friction = 0.92; // Rolling friction
+  float angularFriction = 0.98; // Rotation slowdown
   
   boolean leftPressed = false;
   boolean rightPressed = false;
@@ -67,12 +72,33 @@ class Player {
       if (overlappingVertically && overlappingHorizontally) {
         if (x < wx) x = wx - w/2;
         else x = wx + ww + w/2;
+        speedX *= -0.3; // Bounce off wall
       }
     }
     
-    // Horizontal movement
-    if (leftPressed) x -= moveSpeed;
-    if (rightPressed) x += moveSpeed;
+    // Horizontal movement - add to speedX instead of moving directly
+    if (leftPressed) speedX -= 0.5;
+    if (rightPressed) speedX += 0.5;
+    
+    // Cap speed
+    speedX = constrain(speedX, -moveSpeed, moveSpeed);
+    
+    // Apply horizontal movement
+    x += speedX;
+    
+    // Apply friction and rolling
+    if (onGround) {
+      speedX *= friction;
+      // Convert horizontal speed to rotation
+      angularVelocity = -speedX / (w / 2);
+    } else {
+      // In air
+      speedX *= 0.99;
+      angularVelocity *= angularFriction;
+    }
+    
+    // Update rotation
+    angle += angularVelocity;
     
     // Push boxes
     for (Box b : boxes) {
@@ -93,8 +119,16 @@ class Player {
   }
   
   void draw() {
+    pushMatrix();
+    translate(x, y);
+    rotate(angle);
+    
     fill(255, 0, 0);
-    ellipse(x, y, w, h);
+    ellipse(0, 0, w, h);
+    
+    // Draw line to show rotation
+ 
+    popMatrix();
   }
   
   void keyPressed(char k, int kCode) {
@@ -111,7 +145,10 @@ class Player {
   void reset(float newX, float newY) {
     x = newX;
     y = newY;
+    speedX = 0;
     speedY = 0;
+    angle = 0;
+    angularVelocity = 0;
     leftPressed = false;
     rightPressed = false;
   }

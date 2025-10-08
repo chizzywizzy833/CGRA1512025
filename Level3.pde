@@ -1,37 +1,41 @@
- void loadLevel3() {
-  // Player starting position
+// ================================
+// Load Level 3
+// ================================
+void loadLevel3() {
+  // ----- Reset player position -----
   player.reset(100, height * 0.7 - 20);
 
-  // Ground
-  platforms.add(new float[]{0, height * 0.7, width, height - height * 0.7});
+  // ----- Clear previous objects -----
+  platforms.clear();
+  walls.clear();
+  boxes.clear();
+  switches.clear();
+  gates.clear();
 
-  // Ceiling
-  walls.add(new float[]{0, 0, width, 40});
+  //Ground & Ceiling
+  platforms.add(new float[]{0, height * 0.7, width, height - height * 0.7}); // ground
+  walls.add(new float[]{0, 0, width, 40}); // ceiling
 
-  // Left section - starting area with button
-  platforms.add(new float[]{0, height * 0.7 - 130, 180, 20}); // platform to reach button
+  // Left Section: Starting area
+  platforms.add(new float[]{0, height * 0.7 - 130, 180, 20}); // platform to reach switch
+  switches.add(new Switch(50, 390, 30, 40));                   // switch on raised platform
 
-  // Middle section - vertical chamber with gate
-  walls.add(new float[]{300, height * 0.7 - 290, 20, 300}); // left wall of chamber
-  walls.add(new float[]{500, height * 0.7 - 520, 20, 400}); // right wall of chamber
+  // Middle Section: Vertical chamber
+  walls.add(new float[]{300, height * 0.7 - 290, 20, 300});   // left wall of chamber
+  walls.add(new float[]{500, height * 0.7 - 520, 20, 400});   // right wall of chamber
   platforms.add(new float[]{320, height * 0.7 - 150, 120, 20}); // floor inside chamber
+  gates.add(new Gate(320, height * 0.7 - 300, 180, 20));      // gate blocking upper chamber
 
-  // Right section - path to door
-  platforms.add(new float[]{600, height * 0.7 - 50, 100, 20}); // stepping stone
-  platforms.add(new float[]{750, height * 0.7 - 100, 150, 20}); // platform near door
+  // Right Section: Path to door
+  platforms.add(new float[]{600, height * 0.7 - 50, 100, 20});   // stepping stone
+  platforms.add(new float[]{750, height * 0.7 - 100, 150, 20});  // platform near door
+  platforms.add(new float[]{200, height * 0.7 - 60, 100, 20});   // extra small platform
+  platforms.add(new float[]{200, height * 0.7 - 210, 100, 20});  // elevated platform
 
-  platforms.add(new float[]{200, height * 0.7 - 60, 100, 20});
-  platforms.add(new float[]{200, height * 0.7 - 210, 100, 20});
+  // ----- Key & Door -----
+  gameKey = new Key(370, 500, 60, 60);                           // key above gate
+  door = new Door(820, height * 0.7 - 160, 100, 150);            // door on right side
 
-  // Button (on the left raised platform)
-  button = new Button(3, 350, 150, 150);
-
-  // Gate (blocks access to upper chamber - acts as ceiling)
-  gate = new Gate(320, height * 0.7 - 300, 180, 20);
-
-  // Key (sits on platform above the gate)
-  gameKey = new Key(340, height * 0.7 - 210, 60, 60);
-
-  // Door (on the right side)
-  door = new Door(800, height * 0.7 - 230, 100, 150);
+  //Show level title
+  showLevelTitle(3);
 }

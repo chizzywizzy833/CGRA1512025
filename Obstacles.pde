@@ -1,8 +1,13 @@
-// ================================
-// Obstacles: Box, Key, Door, Button, Gate
-// ================================
+
+// Obstacles: Box, Key, Door, Switch, Gate
+
+
 
 // Box Class
+
+// ================================
+// Box Class (with isBlockedRight/Left)
+// ================================
 class Box {
   float x, y, w, h;
   float speedX = 0;
@@ -17,183 +22,210 @@ class Box {
     this.h = h;
   }
 
-void update(ArrayList<float[]> platforms, ArrayList<float[]> walls) {
-  // Apply gravity
-  speedY += gravity;
-  speedY = min(speedY, 20);
-  
-  // --- Horizontal movement with wall collision ---
-  x += speedX;
-  
-  for (float[] wall : walls) {
-    float wx = wall[0];
-    float wy = wall[1];
-    float ww = wall[2];
-    float wh = wall[3];
-    
-    // Check if box overlaps with wall after horizontal movement
-    if (x + w > wx && x < wx + ww && y + h > wy && y < wy + wh) {
-      if (speedX > 0) {
-        // Moving right, push back to left edge of wall
-        x = wx - w;
-      } else if (speedX < 0) {
-        // Moving left, push back to right edge of wall
-        x = wx + ww;
-      }
-      speedX = 0;
-    }
-  }
-  
-  speedX *= 0.8; // friction
-  
-  // --- Vertical movement with collision ---
-  y += speedY;
-  onGround = false;
-  
-  // Check platforms
-  for (float[] platform : platforms) {
-    float px = platform[0];
-    float py = platform[1];
-    float pw = platform[2];
-    float ph = platform[3];
-    
-    if (x + w > px && x < px + pw && y + h > py && y < py + ph) {
-      if (speedY > 0) {
-        // Falling down, land on top
-        y = py - h;
-        speedY = 0;
-        onGround = true;
-      } else if (speedY < 0) {
-        // Moving up, hit bottom
-        y = py + ph;
-        speedY = 0;
+  void update(ArrayList<float[]> platforms, ArrayList<float[]> walls, ArrayList<Box> boxes) {
+    // Gravity
+    speedY += gravity;
+    speedY = min(speedY, 20);
+    y += speedY;
+
+    // Horizontal
+    x += speedX;
+
+    // Horizontal collision with walls
+    for (float[] wall : walls) {
+      if (y + h > wall[1] && y < wall[1] + wall[3]) {
+        if (speedX > 0 && x + w > wall[0] && x < wall[0]) x = wall[0] - w;
+        if (speedX < 0 && x < wall[0] + wall[2] && x + w > wall[0] + wall[2]) x = wall[0] + wall[2];
       }
     }
-  }
-  
-  // Check walls
-  for (float[] wall : walls) {
-    float wx = wall[0];
-    float wy = wall[1];
-    float ww = wall[2];
-    float wh = wall[3];
-    
-    if (x + w > wx && x < wx + ww && y + h > wy && y < wy + wh) {
-      if (speedY > 0) {
-        // Falling down, land on top of wall
-        y = wy - h;
-        speedY = 0;
-        onGround = true;
-      } else if (speedY < 0) {
-        // Moving up, hit bottom of wall
-        y = wy + wh;
-        speedY = 0;
+
+    // Horizontal collision with other boxes
+    for (Box b : boxes) {
+      if (b != this && collides(b)) {
+        if (speedX > 0) x = b.x - w;
+        if (speedX < 0) x = b.x + b.w;
+      }
+    }
+
+    // Apply friction
+    speedX *= 0.8;
+
+    // Vertical collision with platforms
+    onGround = false;
+    for (float[] p : platforms) {
+      if (x + w > p[0] && x < p[0] + p[2]) {
+        if (speedY > 0 && y + h > p[1] && y + h - speedY <= p[1]) {
+          y = p[1] - h;
+          speedY = 0;
+          onGround = true;
+        } else if (speedY < 0 && y < p[1] + p[3] && y - speedY >= p[1] + p[3]) {
+          y = p[1] + p[3];
+          speedY = 0;
+        }
+      }
+    }
+
+    // Vertical collision with other boxes
+    for (Box b : boxes) {
+      if (b != this && collides(b)) {
+        if (speedY > 0) {
+          y = b.y - h;
+          speedY = 0;
+          onGround = true;
+        } else if (speedY < 0) {
+          y = b.y + b.h;
+          speedY = 0;
+        }
       }
     }
   }
-}
+
+  boolean collides(Box other) {
+    return x + w > other.x && x < other.x + other.w && y + h > other.y && y < other.y + other.h;
+  }
+
+  boolean isBlockedRight(ArrayList<float[]> walls, ArrayList<Box> boxes) {
+    for (float[] wall : walls) {
+      if (y + h > wall[1] && y < wall[1] + wall[3] && x + w + 1 > wall[0] && x + w < wall[0] + wall[2])
+        return true;
+    }
+    for (Box b : boxes) {
+      if (b != this && y + h > b.y && y < b.y + b.h && x + w + 1 > b.x && x + w < b.x + b.w)
+        return true;
+    }
+    return false;
+  }
+
+  boolean isBlockedLeft(ArrayList<float[]> walls, ArrayList<Box> boxes) {
+    for (float[] wall : walls) {
+      if (y + h > wall[1] && y < wall[1] + wall[3] && x - 1 < wall[0] + wall[2] && x > wall[0])
+        return true;
+    }
+    for (Box b : boxes) {
+      if (b != this && y + h > b.y && y < b.y + b.h && x - 1 < b.x + b.w && x > b.x)
+        return true;
+    }
+    return false;
+  }
 
   void draw() {
-    fill(139, 69, 19); // Brown
+    fill(139, 69, 19);
     rect(x, y, w, h);
   }
 }
 
 
+
 // Key Class
+
 class Key {
   float x, y, w, h;
   boolean collected = false;
-  
+
   Key(float x, float y, float w, float h) {
     this.x = x;
     this.y = y;
     this.w = w;
     this.h = h;
   }
-  
+
   void draw() {
-    if (!collected) {
-      image(keyImg, x, y, w, h);
-    }
+    if (!collected) image(keyImg, x, y, w, h);
   }
 }
 
+
 // Door Class
+
 class Door {
   float x, y, w, h;
   boolean open = false;
-  
+
   Door(float x, float y, float w, float h) {
     this.x = x;
     this.y = y;
     this.w = w;
     this.h = h;
   }
-  
+
   void draw() {
-    if (open) {
-      image(doorOpenImg, x, y, w, h);
-    } else {
-      image(doorClosedImg, x, y, w, h);
-    }
+    image(open ? doorOpenImg : doorClosedImg, x, y, w, h);
   }
 }
 
-// Button Class
-class Button {
+
+// Switch Class (Lever)
+
+class Switch {
   float x, y, w, h;
-  boolean pressed = false;
-  
-  Button(float x, float y, float w, float h) {
+  boolean activated = false;
+
+  Switch(float x, float y, float w, float h) {
     this.x = x;
     this.y = y;
     this.w = w;
     this.h = h;
   }
-  
+
   void draw() {
-    if (!pressed) {
-      image(buttonImg, x, y, w, h);
-    }
+    pushMatrix();
+    translate(x + w / 2, y + h);
+
+    // Base
+    fill(80);
+    rect(-w / 3, -5, w * 0.66, 10);
+
+    // Lever arm
+    stroke(60);
+    strokeWeight(4);
+    if (activated) line(0, 0, w / 2, -h * 0.7);
+    else line(0, 0, -w / 2, -h * 0.7);
+
+    // Handle
+    noStroke();
+    fill(activated ? color(50, 200, 50) : color(200, 50, 50));
+    ellipse(activated ? w / 2 : -w / 2, -h * 0.7, 12, 12);
+
+    popMatrix();
   }
 }
 
-// Gate Class
+
+// Gate Class (Block/Barrier)
 class Gate {
   float x, y, w, h;
   boolean active = true;
-  
+
   Gate(float x, float y, float w, float h) {
     this.x = x;
     this.y = y;
     this.w = w;
     this.h = h;
   }
-  
+
   void update(ArrayList<float[]> walls) {
     if (active) {
-      fill(100, 100);
-      rect(x, y, w, h);
-      
-      // Add to walls if not already there
-      boolean gateInWalls = false;
-      for (float[] wall : walls) {
-        if (wall[0] == x && wall[1] == y) {
-          gateInWalls = true;
-          break;
+      // Draw gate blocks
+      for (float gy = y; gy < y + h; gy += 25) {
+        for (float gx = x; gx < x + w; gx += 25) {
+          fill(((int)(gx/25)+(int)(gy/25))%2==0 ? color(200, 50, 50) : color(50, 50, 200));
+          rect(gx, gy, 25, 25);
+          stroke(30);
+          strokeWeight(2);
+          noFill();
+          rect(gx, gy, 25, 25);
+          noStroke();
         }
       }
-      if (!gateInWalls) {
-        walls.add(new float[]{x, y, w, h});
-      }
+      // Add gate to walls if not present
+      boolean exists = false;
+      for (float[] wall : walls) if (wall[0]==x && wall[1]==y) exists=true;
+      if (!exists) walls.add(new float[]{x, y, w, h});
     } else {
-      // Remove from walls
-      for (int i = walls.size()-1; i >= 0; i--) {
+      // Remove from walls when inactive
+      for (int i = walls.size()-1; i>=0; i--) {
         float[] wall = walls.get(i);
-        if (wall[0] == x && wall[1] == y) {
-          walls.remove(i);
-        }
+        if (wall[0]==x && wall[1]==y) walls.remove(i);
       }
     }
   }

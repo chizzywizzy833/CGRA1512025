@@ -1,20 +1,29 @@
+
+// Load Level 1
+
 void loadLevel1() {
-  // Player starting position
+  // Reset player position
   player.reset(100, height * 0.7 - 20);
-  
-  // Platforms (ground)
+
+  // Platforms
+  // Ground platform
   platforms.add(new float[]{0, height * 0.7, width, height - height * 0.7});
-  
-  // Walls (ceiling)
-  walls.add(new float[]{0, 0, 1000, 40});
-  
+
+  // Walls
+  // Ceiling
+  walls.add(new float[]{0, 0, width, 40});
+
   // Key
-  gameKey = new Key(300, height * 0.7 - 65, 60, 60);
-  
+  gameKey = new Key(400, 510, 60, 60);
+
   // Door
-  door = new Door(750, height * 0.7 - 130, 100, 150);
-  
-  // No button or gate in this level
-  button = null;
-  gate = null;
+  door = new Door(750, 505, 100, 150);
+
+  // Clear boxes, switches, gates for a fresh level
+  boxes.clear();
+  switches.clear();
+  gates.clear();
+
+  // Show level title
+  showLevelTitle(1);
 }

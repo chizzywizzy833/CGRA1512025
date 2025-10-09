@@ -1,5 +1,5 @@
 
-// Player Class - F
+// Player Class 
 
 class Player {
   float x, y;          // Center position
@@ -70,50 +70,70 @@ class Player {
   }
 
   // --- Vertical collision handling ---
-  void handleVerticalCollisions(ArrayList<float[]> platforms, ArrayList<Box> boxes) {
-    onGround = false;
-    float bottom = y + h / 2;
-    float top = y - h / 2;
-    float prevBottom = prevY + h / 2;
-    float prevTop = prevY - h / 2;
+void handleVerticalCollisions(ArrayList<float[]> platforms, ArrayList<Box> boxes) {
+  onGround = false;
+  float bottom = y + h / 2;
+  float top = y - h / 2;
+  float prevBottom = prevY + h / 2;
+  float prevTop = prevY - h / 2;
 
-    // Platforms/Gates
-    for (float[] p : platforms) {
-      float px = p[0], py = p[1], pw = p[2], ph = p[3];
-      boolean horizOverlap = x + w/2 > px && x - w/2 < px + pw;
+  // Platforms & Gates
+  for (float[] p : platforms) {
+    float px = p[0], py = p[1], pw = p[2], ph = p[3];
+    boolean horizOverlap = x + w/2 > px && x - w/2 < px + pw;
 
-      // Landing on top
-      if (horizOverlap && prevBottom <= py && bottom >= py) {
-        y = py - h / 2;
-        speedY = 0;
-        onGround = true;
-      }
-
-      // Hitting head
-      if (horizOverlap && prevTop >= py + ph && top <= py + ph) {
-        y = py + ph + h / 2;
-        speedY = 0;
-      }
+    // Landing on top
+    if (horizOverlap && prevBottom <= py && bottom >= py) {
+      y = py - h / 2;
+      speedY = 0;
+      onGround = true;
     }
 
-    // Standing on boxes
-    for (Box b : boxes) {
-      boolean horizOverlap = x + w/2 > b.x && x - w/2 < b.x + b.w;
-
-      // Landing
-      if (horizOverlap && prevBottom <= b.y && bottom >= b.y) {
-        y = b.y - h / 2;
-        speedY = 0;
-        onGround = true;
-      }
-
-      // Hitting head
-      if (horizOverlap && prevTop >= b.y + b.h && top <= b.y + b.h) {
-        y = b.y + b.h + h / 2;
-        speedY = 0;
-      }
+    // Hitting head
+    if (horizOverlap && prevTop >= py + ph && top <= py + ph) {
+      y = py + ph + h / 2;
+      speedY = 0;
     }
   }
+
+  // ✅ NEW: Walls as platforms too
+  for (float[] wall : walls) {
+    float wx = wall[0], wy = wall[1], ww = wall[2], wh = wall[3];
+    boolean horizOverlap = x + w/2 > wx && x - w/2 < wx + ww;
+
+    // Standing on top of wall
+    if (horizOverlap && prevBottom <= wy && bottom >= wy) {
+      y = wy - h / 2;
+      speedY = 0;
+      onGround = true;
+    }
+
+    // Bonking head under wall
+    if (horizOverlap && prevTop >= wy + wh && top <= wy + wh) {
+      y = wy + wh + h / 2;
+      speedY = 0;
+    }
+  }
+
+  // Boxes
+  for (Box b : boxes) {
+    boolean horizOverlap = x + w/2 > b.x && x - w/2 < b.x + b.w;
+
+    // Landing on top of box
+    if (horizOverlap && prevBottom <= b.y && bottom >= b.y) {
+      y = b.y - h / 2;
+      speedY = 0;
+      onGround = true;
+    }
+
+    // Hitting head on box
+    if (horizOverlap && prevTop >= b.y + b.h && top <= b.y + b.h) {
+      y = b.y + b.h + h / 2;
+      speedY = 0;
+    }
+  }
+}
+
 
   // --- Horizontal collision handling + box pushing ---
   void handleHorizontalCollisions(ArrayList<float[]> walls, ArrayList<Box> boxes) {

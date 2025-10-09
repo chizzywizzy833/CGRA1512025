@@ -1,6 +1,6 @@
-// ================================
+
 // Load Level 2
-// ================================
+
 void loadLevel2() {
   // ----- Reset player position -----
   player.reset(100, height * 0.7 - 20);

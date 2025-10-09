@@ -1,13 +1,8 @@
 
 // Obstacles: Box, Key, Door, Switch, Gate
 
+// Box Class 
 
-
-// Box Class
-
-// ================================
-// Box Class (with isBlockedRight/Left)
-// ================================
 class Box {
   float x, y, w, h;
   float speedX = 0;

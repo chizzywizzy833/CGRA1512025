@@ -19,7 +19,7 @@ void loadLevel5() {
   platforms.add(new float[]{0, height * 0.7 - 400, width - 600, 30});      // top floor
   platforms.add(new float[]{400, height - 500, 280, 30});                  // bottom part of gap
   platforms.add(new float[]{650, height * 0.7 - 400, 250, 30});            // top floor right
-  platforms.add(new float[]{0, height * 0.7 - 130, 150, 20});              // small fun platform
+  platforms.add(new float[]{0, height * 0.7 - 130, 150, 20});            
 
   //  Walls
   walls.add(new float[]{400, height * 0.7 - 400, 30, 150}); // left wall of gap

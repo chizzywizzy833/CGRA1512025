@@ -17,14 +17,12 @@ void loadLevel6() {
   platforms.add(new float[]{200, 200, 850, 20});                            // top ground
 
   // Vertical stack of platforms to reach key - spread out a bit
-  platforms.add(new float[]{20, 200, 50, 10}); // bottom
-  platforms.add(new float[]{140, 250, 50, 10}); // move right a bit
+  //platforms.add(new float[]{20, 200, 50, 10}); // bottom
+ platforms.add(new float[]{140, 250, 50, 10}); // move right a bit
   platforms.add(new float[]{20, 300, 50, 10});
   platforms.add(new float[]{140, 350, 50, 10});
-  platforms.add(new float[]{20, 400, 50, 10});
-  platforms.add(new float[]{140, 450, 50, 10});
-  platforms.add(new float[]{20, 500, 50, 10}); // top
-
+  platforms.add(new float[]{20, 430, 50, 10});
+ 
 
   platforms.add(new float[]{900, 420, 100, 10});  // platform for switch
   platforms.add(new float[]{220, 440, 150, 10});  // platform for door

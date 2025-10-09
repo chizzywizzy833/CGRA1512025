@@ -14,10 +14,10 @@ void loadLevel4() {
   //Platforms
   // Key side platforms
   platforms.add(new float[]{0, height * 0.7, 1000, 400});   // main ground
-  platforms.add(new float[]{250, 500, 60, 20});             // floating platform 1
-  platforms.add(new float[]{400, 450, 60, 20});             // floating platform 2
-  platforms.add(new float[]{250, 400, 60, 20});             // floating platform 3
-  platforms.add(new float[]{400, 370, 60, 20});             // floating platform 4
+  platforms.add(new float[]{400, 500, 60, 20});             // floating platform 1
+  platforms.add(new float[]{250, 450, 60, 20});             // floating platform 2
+  platforms.add(new float[]{400, 400, 60, 20});             // floating platform 3
+
 
   // Door side platforms
   platforms.add(new float[]{500, 500, 60, 20});
